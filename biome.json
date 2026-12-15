@@ -1,0 +1,98 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+    "vcs": {
+        "enabled": true,
+        "clientKind": "git",
+        "useIgnoreFile": true
+    },
+    "files": {
+        "ignoreUnknown": true,
+        "includes": ["**", "!**/convex/_generated", "!**/.claude/worktrees/**", "!**/routeTree.gen.ts"]
+    },
+    "formatter": {
+        "enabled": true,
+        "formatWithErrors": false,
+        "indentStyle": "space",
+        "indentWidth": 4,
+        "lineEnding": "lf",
+        "lineWidth": 160,
+        "attributePosition": "auto",
+        "bracketSpacing": true
+    },
+    "assist": {
+        "actions": {
+            "source": {
+                "organizeImports": "on"
+            }
+        }
+    },
+    "linter": {
+        "enabled": true,
+        "rules": {
+            "preset": "none",
+            "a11y": {
+                "noAriaUnsupportedElements": "warn",
+                "noInteractiveElementToNoninteractiveRole": "warn",
+                "noLabelWithoutControl": "warn",
+                "noNoninteractiveTabindex": "warn",
+                "noPositiveTabindex": "warn",
+                "noRedundantAlt": "warn",
+                "noRedundantRoles": "warn",
+                "useAltText": "warn",
+                "useAriaPropsForRole": "warn",
+                "useHeadingContent": "warn",
+                "useHtmlLang": "warn",
+                "useIframeTitle": "warn",
+                "useKeyWithMouseEvents": "warn",
+                "useValidAnchor": "warn",
+                "useValidAriaProps": "warn",
+                "useValidAriaRole": "warn",
+                "useValidAriaValues": "warn",
+                "useValidLang": "warn"
+            },
+            "correctness": {
+                "noUnusedFunctionParameters": "warn",
+                "noChildrenProp": "warn",
+                "noUnusedVariables": "warn",
+                "useJsxKeyInIterable": "warn",
+                "noUnusedImports": "warn",
+                "useHookAtTopLevel": "error"
+            },
+            "security": {
+                "noDangerouslySetInnerHtml": "warn",
+                "noDangerouslySetInnerHtmlWithChildren": "warn",
+                "noBlankTarget": "warn"
+            },
+            "style": {
+                "useConst": "warn",
+                "useImportType": "warn"
+            },
+            "suspicious": {
+                "noArrayIndexKey": "error",
+                "noCommentText": "warn",
+                "noConsole": "warn",
+                "noDoubleEquals": "warn",
+                "noDuplicateJsxProps": "warn",
+                "noUnsafeNegation": "warn",
+                "useAwait": "warn",
+                "noVar": "warn"
+            }
+        }
+    },
+    "javascript": {
+        "formatter": {
+            "jsxQuoteStyle": "double",
+            "quoteProperties": "asNeeded",
+            "trailingCommas": "none",
+            "semicolons": "asNeeded",
+            "arrowParentheses": "asNeeded",
+            "bracketSameLine": false,
+            "quoteStyle": "double",
+            "attributePosition": "auto",
+            "bracketSpacing": true
+        }
+    },
+    "css": { "parser": { "tailwindDirectives": true } },
+    "markdown": { "formatter": { "enabled": false } },
+    "yaml": { "formatter": { "enabled": false } }
+}
