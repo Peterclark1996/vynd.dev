@@ -15,7 +15,7 @@ export const projects = [
     {
         slug: "vpk-check",
         name: "vpk check",
-        description: "Inspect and validate VPK archives."
+        description: "Check a CS2 map's VPK for missing assets, wasted space and broken soundevents."
     }
 ] as const satisfies readonly Project[]
 

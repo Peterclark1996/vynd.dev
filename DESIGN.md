@@ -7,6 +7,8 @@ colors:
   ash-grey: "#8b8b93"
   hairline: "#1f1f24"
   lift: "#111114"
+  issue-error: "#f0726b"
+  issue-warning: "#e3aa4f"
 typography:
   display:
     fontFamily: "'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif"
@@ -107,10 +109,16 @@ A monochrome dark palette with a faint cool cast; no hue is ever used to signal.
 - **Paper White** (#ededef): Primary text, the wordmark and page titles, focus rings, text selection background and the favicon glyph.
 - **Ash Grey** (#8b8b93): All secondary text: project paths, ledes, the back link at rest, the status pill and its dot.
 - **Hairline** (#1f1f24): One-pixel borders (the status pill), the pressed fill of a project link, and the scrollbar thumb.
-- **Lift** (#111114): The single raised tone, used only as the hover/focus fill behind a project link.
+- **Lift** (#111114): The single raised tone: the hover/focus fill behind a project link or button, and the fill of controls and inset panels.
+
+### Issue colours (tool reports only)
+- **Issue Red** (#f0726b): Error marks in a tool report (vpk check): the error glyph, error counts, and a tinted border and 5% wash on error groups.
+- **Issue Amber** (#e3aa4f): Warning marks in the same places, with a 4% wash.
+
+These two never colour paragraphs, controls, links or decoration, and always travel with a shape (octagon for errors, triangle for warnings) and a label, so they never carry meaning alone.
 
 ### Named Rules
-**The No-Accent Rule.** There is no brand colour. Interactive emphasis is a shift from Ash Grey to Paper White, optionally with a Lift fill; focus rings and selection use Paper White. Status is shown in Ash Grey, never in a signal colour.
+**The No-Accent Rule.** There is no brand colour. Interactive emphasis is a shift from Ash Grey to Paper White, optionally with a Lift fill; focus rings and selection use Paper White. Status is shown in Ash Grey, never in a signal colour. The one exception is a tool report flagging problems, which uses Issue Red and Issue Amber on issue marks only.
 
 **The One-Grey Rule.** Secondary text uses Ash Grey and nothing else; do not introduce intermediate greys for tertiary text.
 
@@ -128,7 +136,8 @@ Body text is antialiased with `text-rendering: optimizeLegibility`.
 - **Body** (400, 15px, line-height 1.5): Default text, the project link row.
 - **Label** (500, 15px): Project names and the back link; weight 500 is how a name stands out from its grey path.
 - **Status** (500, 13px, Ash Grey): Text inside the status pill.
-- **Mono** (400, 13px): Paths beside project names.
+- **Mono** (400, 13px): Paths beside project names and file paths in tool reports; 12px for secondary paths under a report item.
+- **Tool scale** (fixed rem, only inside a tool once it has a result): page title 2.25rem/600, verdict line clamp(1.625rem, 4vw, 2rem)/600 at -0.025em, section title 1.25rem/600 at -0.015em; everything else sits on the 15px and 13px steps.
 
 ### Named Rules
 **The Lowercase Name Rule.** "vynd" is always lowercase, in the wordmark, the back link and page titles.
@@ -140,6 +149,7 @@ Body text is antialiased with `text-rendering: optimizeLegibility`.
 Two layouts, both full-height (`100dvh`) flex columns centred both ways, with the group nudged above centre by 6vh of bottom padding (padding 2rem 1rem 6vh).
 
 - **Home:** the wordmark and the project list, separated by 2.5rem. The list is a three-column grid (name, path, arrow) whose rows share columns through `subgrid`, so names, paths and arrows align as projects are added; rows are 0.25rem apart.
+- **Tool report:** once a tool has something to show (vpk check while working and with a result), the page leaves the centred stage for a top-anchored, left-aligned column (max 50rem, 6.5rem from the top) under a 2.25rem title. Sections sit 3rem apart, each opened by a title row over a Hairline rule.
 - **Stage:** used by every page that is not home (unbuilt project pages via the ComingSoon component, and the 404). Centre-aligned text, stage title then a body group 1.5rem below it; inside the body, the lede and the status pill sit 1rem apart. The back link is pinned top-left, outside the centred stack (top 2rem, left clamp(1rem, 4vw, 2.5rem)).
 
 Side gutter is 1rem at minimum; type scales fluidly with `clamp()` rather than breakpoints.
@@ -171,6 +181,18 @@ Returns to the home page from every stage page.
 - Inline-flex, 0.375rem gap, left arrow then "vynd" in Label weight, Ash Grey at rest. Pinned top-left on the stage.
 - **Hover / focus-visible:** text Paper White (0.2s); the arrow nudges 3px left (0.3s).
 
+### Issue Group
+A tool report's block for one kind of problem.
+- 1px border and faint wash in its issue colour, 8px radius, padding 1rem 1.125rem.
+- Head: issue glyph, Label title, Ash Grey count, optional size on the right. Then a grey summary, a grey fix line, and Hairline-separated items with the folder in Ash Grey and the file name in Paper White (Mono).
+- Lists over six items collapse behind a "Show all" text button.
+
+### Issue Tooltip
+Explains an issue mark in the file tree, on hover, keyboard focus or tap.
+- Lift fill, 1px Hairline border, 8px radius, padding 0.625rem 0.75rem, at most 20rem wide. No arrow, no shadow.
+- One entry per kind of problem, errors first, split by Hairlines: issue glyph, 13px Label title in Paper White, Ash Grey explanation, then up to three asset or event names in 12px Mono.
+- Sits 4px above the mark, or below when there is no room. Enters with `enter` at 0.2s.
+
 ### Status Pill
 A quiet, static statement of a page's state (currently "Not built yet").
 - Inline-flex, 0.5rem gap, padding 0.375rem 0.75rem, 1px Hairline border, fully round (999px).
@@ -192,7 +214,7 @@ One easing curve, `cubic-bezier(0.16, 1, 0.3, 1)` (ease-out), and one entry keyf
 - **Do** write "vynd" in lowercase.
 
 ### Don't:
-- **Don't** introduce a colour accent, gradient, grain or glow, including for status.
+- **Don't** introduce a colour accent, gradient, grain or glow, including for status. The only exception is Issue Red and Issue Amber on a tool report's issue marks.
 - **Don't** add `box-shadow`; use a Hairline border or the Lift fill.
 - **Don't** use a serif or a second display face; Schibsted Grotesk carries all words.
 - **Don't** use Fragment Mono for anything but paths and code-like values.

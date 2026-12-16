@@ -25,7 +25,7 @@ Visitors arrive in a browser on desktop or mobile, often in the middle of a task
 ## Capabilities and Constraints
 
 - Projects so far are game/modding tools (Source / Valve formats, e.g. VPK archives) and general developer tools.
-- First project: "vpk check" (not built yet; its description is a placeholder).
+- First project: "vpk check": checks a CS2 addon VPK (picked from disk, or a workshop link with Steam sign-in) for missing models and materials, unused files, uncompiled sources and misconfigured music soundevents, and breaks down its size. Picked files stay in the browser; workshop maps are checked on the server, and each version's report is kept in memory for everyone.
 - Stack: TanStack Start with React and TypeScript, rendered on the server. The project registry is `src/projects.ts`, and each project has its own route folder.
 - Hosting target: vynd.dev, provider undecided.
 

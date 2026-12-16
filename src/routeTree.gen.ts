@@ -11,6 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as VpkCheckIndexRouteImport } from './routes/vpk-check/index'
+import { Route as ApiSteamLoginRouteImport } from './routes/api/steam/login'
+import { Route as ApiSteamSessionRouteImport } from './routes/api/steam/session'
+import { Route as ApiWorkshopCheckRouteImport } from './routes/api/workshop/check'
+import { Route as ApiWorkshopDetailsRouteImport } from './routes/api/workshop/details'
+import { Route as ApiWorkshopReportRouteImport } from './routes/api/workshop/report'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +27,98 @@ const VpkCheckIndexRoute = VpkCheckIndexRouteImport.update({
   path: '/vpk-check/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSteamLoginRoute = ApiSteamLoginRouteImport.update({
+  id: '/api/steam/login',
+  path: '/api/steam/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSteamSessionRoute = ApiSteamSessionRouteImport.update({
+  id: '/api/steam/session',
+  path: '/api/steam/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWorkshopCheckRoute = ApiWorkshopCheckRouteImport.update({
+  id: '/api/workshop/check',
+  path: '/api/workshop/check',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWorkshopDetailsRoute = ApiWorkshopDetailsRouteImport.update({
+  id: '/api/workshop/details',
+  path: '/api/workshop/details',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWorkshopReportRoute = ApiWorkshopReportRouteImport.update({
+  id: '/api/workshop/report',
+  path: '/api/workshop/report',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/vpk-check/': typeof VpkCheckIndexRoute
+  '/api/steam/login': typeof ApiSteamLoginRoute
+  '/api/steam/session': typeof ApiSteamSessionRoute
+  '/api/workshop/check': typeof ApiWorkshopCheckRoute
+  '/api/workshop/details': typeof ApiWorkshopDetailsRoute
+  '/api/workshop/report': typeof ApiWorkshopReportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/vpk-check': typeof VpkCheckIndexRoute
+  '/api/steam/login': typeof ApiSteamLoginRoute
+  '/api/steam/session': typeof ApiSteamSessionRoute
+  '/api/workshop/check': typeof ApiWorkshopCheckRoute
+  '/api/workshop/details': typeof ApiWorkshopDetailsRoute
+  '/api/workshop/report': typeof ApiWorkshopReportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/vpk-check/': typeof VpkCheckIndexRoute
+  '/api/steam/login': typeof ApiSteamLoginRoute
+  '/api/steam/session': typeof ApiSteamSessionRoute
+  '/api/workshop/check': typeof ApiWorkshopCheckRoute
+  '/api/workshop/details': typeof ApiWorkshopDetailsRoute
+  '/api/workshop/report': typeof ApiWorkshopReportRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/vpk-check/'
+  fullPaths:
+    | '/'
+    | '/vpk-check/'
+    | '/api/steam/login'
+    | '/api/steam/session'
+    | '/api/workshop/check'
+    | '/api/workshop/details'
+    | '/api/workshop/report'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/vpk-check'
-  id: '__root__' | '/' | '/vpk-check/'
+  to:
+    | '/'
+    | '/vpk-check'
+    | '/api/steam/login'
+    | '/api/steam/session'
+    | '/api/workshop/check'
+    | '/api/workshop/details'
+    | '/api/workshop/report'
+  id:
+    | '__root__'
+    | '/'
+    | '/vpk-check/'
+    | '/api/steam/login'
+    | '/api/steam/session'
+    | '/api/workshop/check'
+    | '/api/workshop/details'
+    | '/api/workshop/report'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   VpkCheckIndexRoute: typeof VpkCheckIndexRoute
+  ApiSteamLoginRoute: typeof ApiSteamLoginRoute
+  ApiSteamSessionRoute: typeof ApiSteamSessionRoute
+  ApiWorkshopCheckRoute: typeof ApiWorkshopCheckRoute
+  ApiWorkshopDetailsRoute: typeof ApiWorkshopDetailsRoute
+  ApiWorkshopReportRoute: typeof ApiWorkshopReportRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +137,52 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VpkCheckIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/steam/login': {
+      id: '/api/steam/login'
+      path: '/api/steam/login'
+      fullPath: '/api/steam/login'
+      preLoaderRoute: typeof ApiSteamLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/steam/session': {
+      id: '/api/steam/session'
+      path: '/api/steam/session'
+      fullPath: '/api/steam/session'
+      preLoaderRoute: typeof ApiSteamSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/workshop/check': {
+      id: '/api/workshop/check'
+      path: '/api/workshop/check'
+      fullPath: '/api/workshop/check'
+      preLoaderRoute: typeof ApiWorkshopCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/workshop/details': {
+      id: '/api/workshop/details'
+      path: '/api/workshop/details'
+      fullPath: '/api/workshop/details'
+      preLoaderRoute: typeof ApiWorkshopDetailsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/workshop/report': {
+      id: '/api/workshop/report'
+      path: '/api/workshop/report'
+      fullPath: '/api/workshop/report'
+      preLoaderRoute: typeof ApiWorkshopReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   VpkCheckIndexRoute: VpkCheckIndexRoute,
+  ApiSteamLoginRoute: ApiSteamLoginRoute,
+  ApiSteamSessionRoute: ApiSteamSessionRoute,
+  ApiWorkshopCheckRoute: ApiWorkshopCheckRoute,
+  ApiWorkshopDetailsRoute: ApiWorkshopDetailsRoute,
+  ApiWorkshopReportRoute: ApiWorkshopReportRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
