@@ -13,7 +13,7 @@ import { type ByteSource, openVpk, type VpkArchive, type VpkEntry, VpkError } fr
 
 export type Severity = "error" | "warning"
 
-export type IssueKind = "missing-archive" | "missing-model" | "missing-material" | "music-volume" | "unreadable" | "unused" | "source-file"
+export type IssueKind = "missing-archive" | "first-map" | "missing-model" | "missing-material" | "music-volume" | "unreadable" | "unused" | "source-file"
 
 export type IssueItem = {
     /** What the issue is about: a file path, a referenced asset or a soundevent name */
@@ -138,6 +138,8 @@ const REF_EXTS = "vmdl|vmat|vtex|vsnd|vpcf|vpost|vsndevts|vdata|vsmart|vnmgraph|
 const WHOLE_REF = new RegExp(`^[a-z0-9_\\-/\\\\.]+\\.(?:${REF_EXTS})(?:_c)?$`, "i")
 const RAW_REF = new RegExp(`[a-z0-9_\\-/\\\\.]+\\.(?:${REF_EXTS})(?:_c)?`, "gi")
 
+const SPAWN_CLASS = /^info_player_(?:counter)?terrorist$/i
+
 const normalizeRef = (ref: string) => {
     let r = ref.trim().toLowerCase().replaceAll("\\", "/")
     while (r.startsWith("/") || r.startsWith("./")) r = r.startsWith("/") ? r.slice(1) : r.slice(2)
@@ -192,6 +194,8 @@ type FileRecord = {
     category: CategoryKey
     hard: string[]
     soft: string[]
+    /** On an entity file that was read: whether it holds a CT or T spawnpoint */
+    hasSpawn?: boolean
     /** Problems found in this file, each with the assets or events behind it */
     issues?: Map<IssueKind, Set<string>>
 }
@@ -258,6 +262,8 @@ async function scanResource(record: FileRecord, soundEvents: SoundEvent[]): Prom
             const strings = entry.ext === "vents_c" ? valuesOnly(doc.root) : doc.strings
             for (const s of strings) if (WHOLE_REF.test(s)) soft.add(normalizeRef(s))
 
+            if (entry.ext === "vents_c") record.hasSpawn = strings.some(s => SPAWN_CLASS.test(s))
+
             if (entry.ext === "vsndevts_c" && doc.root && typeof doc.root === "object" && !Array.isArray(doc.root)) {
                 for (const [name, values] of Object.entries(doc.root as KV3Object)) {
                     if (values && typeof values === "object" && !Array.isArray(values) && !("blob" in values)) {
@@ -312,12 +318,43 @@ function checkMusicEvents(events: SoundEvent[]): IssueItem[] {
     return items
 }
 
+/**
+ * CS2 loads the first map alphabetically. Returns that map when it has neither CT nor T spawnpoints, which
+ * usually means a skybox sorts ahead of the real map. A map with spawns for just one team can be deliberate.
+ *
+ * Only maps directly in `maps/` count: working addons keep skyboxes in folders such as `maps/prefabs/`.
+ */
+function checkFirstMap(records: FileRecord[]): { item: IssueItem; files: FileRecord[] } | null {
+    const maps = new Map<string, FileRecord[]>()
+    // A map VPK that couldn't be opened is still a map, so it is matched by its own path
+    for (const r of records) {
+        const name = /^maps\/([^/]+)\.(?:vpk|vmap_c)$/.exec(r.container ?? r.path)?.[1]
+        if (name) maps.set(name, [])
+    }
+    for (const r of records) {
+        const name = r.container ? /^maps\/([^/]+)\.vpk$/.exec(r.container)?.[1] : /^maps\/([^/]+)[/.]/.exec(r.path)?.[1]
+        if (name) maps.get(name)?.push(r)
+    }
+
+    const [first, ...others] = [...maps.keys()].sort()
+    if (first === undefined) return null
+    const entityFiles = (name: string) => (maps.get(name) ?? []).filter(r => r.entry.ext === "vents_c")
+    const entities = entityFiles(first)
+    // An entity file that couldn't be read may be the one holding the spawns
+    if (entities.length === 0 || entities.some(r => r.hasSpawn !== false)) return null
+
+    const playable = others.filter(name => entityFiles(name).some(r => r.hasSpawn))
+    const files = maps.get(first)?.filter(r => r.entry.ext === "vmap_c") ?? []
+    return { item: { subject: `${first}.vmap`, ...(playable.length ? { context: playable.map(name => `${name}.vmap`) } : {}) }, files }
+}
+
 // ---- Tree ------------------------------------------------------------------------
 
 type MutableNode = { name: string; size: number; files: number; issues: Map<IssueKind, TreeIssue>; archive?: boolean; children: Map<string, MutableNode> }
 
 const SEVERITY: Record<IssueKind, Severity> = {
     "missing-archive": "error",
+    "first-map": "error",
     "missing-model": "error",
     "missing-material": "error",
     "music-volume": "error",
@@ -492,6 +529,12 @@ export async function analyzeVpk(input: AnalyzeInput): Promise<Report> {
         const subjects = r.issues.get(kind) ?? new Set()
         if (subject) subjects.add(subject)
         r.issues.set(kind, subjects)
+    }
+
+    const firstMap = checkFirstMap(records)
+    if (firstMap) {
+        groups.push({ kind: "first-map", severity: "error", items: [firstMap.item] })
+        for (const file of firstMap.files) mark(file, "first-map")
     }
 
     // Reachability: which files load because the map, soundevents, UI or scripts lead to them

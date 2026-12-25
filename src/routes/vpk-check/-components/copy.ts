@@ -57,13 +57,20 @@ export const CATEGORY_HINTS: Record<CategoryKey, string> = {
 /** Categories that always appear in the summary, even at zero. */
 export const ALWAYS_SHOWN: CategoryKey[] = ["sounds", "lighting", "nav"]
 
-type GroupCopy = { title: string; summary: string; fix: string; itemContext?: string }
+type GroupCopy = { title: string; summary: string | ((subject: string) => string); fix: string; itemContext?: string }
 
 export const GROUP_COPY: Record<IssueKind, GroupCopy> = {
     "missing-archive": {
         title: "Missing archive files",
         summary: "This VPK's directory points into numbered archives that weren't picked, so the files inside them couldn't be checked.",
         fix: "Pick the _dir.vpk together with every numbered _000.vpk, _001.vpk… archive."
+    },
+    "first-map": {
+        title: "The map that loads has no spawnpoints",
+        summary: map =>
+            `CS2 loads the first map alphabetically, which is ${map}. It has no CT or T spawnpoints. Are you sure ${map} is the map that should be loaded?`,
+        fix: "Rename your maps so the main one comes first alphabetically, then recompile.",
+        itemContext: "Spawnpoints found in"
     },
     "missing-model": {
         title: "Missing models",
@@ -79,7 +86,8 @@ export const GROUP_COPY: Record<IssueKind, GroupCopy> = {
     },
     "music-volume": {
         title: "Music events missing use_mode_music_volume",
-        summary: 'These csgo_music soundevents set volume_convar = "snd_musicvolume" but not use_mode_music_volume = false. Without it, music volume is broken.',
+        summary:
+            'These csgo_music soundevents set volume_convar = "snd_musicvolume" but not use_mode_music_volume = false. Without it, music volume is broken.',
         fix: "Add this line to each event in your .vsndevts file, then recompile:",
         itemContext: "In"
     },
@@ -115,6 +123,12 @@ const TIP_COPY: Record<IssueKind, TipCopy> = {
         folder: n => plural(n, "missing archive file"),
         fileText: "The numbered archive holding this file wasn't picked.",
         folderText: () => "The numbered archives holding these files weren't picked."
+    },
+    "first-map": {
+        file: () => "Loads first, but has no spawnpoints",
+        folder: () => "The map that loads has no spawnpoints",
+        fileText: "CS2 loads the first map alphabetically. This one has no CT or T spawnpoints.",
+        folderText: () => "CS2 loads the first map alphabetically. The one in here has no CT or T spawnpoints."
     },
     "missing-model": {
         file: n => (n === 1 ? "Uses a missing model" : `Uses ${formatCount(n)} missing models`),

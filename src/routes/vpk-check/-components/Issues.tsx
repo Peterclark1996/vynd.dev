@@ -68,7 +68,7 @@ export function IssueGroupCard({ group }: { group: IssueGroup }) {
                 <span className="issue-group-count">{formatCount(group.items.length)}</span>
                 {group.size !== undefined && <span className="issue-group-size">{formatBytes(group.size)}</span>}
             </header>
-            <p className="issue-group-summary">{copy.summary}</p>
+            <p className="issue-group-summary">{typeof copy.summary === "string" ? copy.summary : copy.summary(group.items[0]?.subject ?? "")}</p>
             <p className="issue-group-fix">
                 {copy.fix}
                 {group.kind === "music-volume" && <code className="snippet">use_mode_music_volume = false</code>}

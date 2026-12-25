@@ -166,6 +166,27 @@ function readStrings(bytes: Uint8Array, count: number): { strings: string[]; len
     return { strings, length: pos }
 }
 
+/**
+ * The first zstd frame of `input`. Some files add a frame for their blobs, which nothing here needs. It is
+ * often empty, and fzstd rejects empty frames.
+ */
+function firstZstdFrame(input: Uint8Array): Uint8Array {
+    const descriptor = input[4] ?? 0
+    const singleSegment = (descriptor >> 5) & 1
+    const dictionaryIdSize = [0, 1, 2, 4][descriptor & 3] as number
+    const contentSizeSize = [singleSegment, 2, 4, 8][descriptor >> 6] as number
+    let end = 5 + (singleSegment ? 0 : 1) + dictionaryIdSize + contentSizeSize
+
+    for (let last = false; !last && end + 3 <= input.length; ) {
+        const block = (input[end] as number) | ((input[end + 1] as number) << 8) | ((input[end + 2] as number) << 16)
+        const isRepeatedByte = ((block >> 1) & 3) === 1
+        end += 3 + (isRepeatedByte ? 1 : block >> 3)
+        last = (block & 1) === 1
+    }
+    const hasChecksum = (descriptor >> 2) & 1
+    return input.subarray(0, end + (hasChecksum ? 4 : 0))
+}
+
 function decompress(method: Compression, input: Uint8Array, size: number): Uint8Array {
     if (method === Compression.None) return input.subarray(0, size)
     if (method === Compression.Lz4) {
@@ -175,8 +196,7 @@ function decompress(method: Compression, input: Uint8Array, size: number): Uint8
         return out
     }
     if (size === 0) return EMPTY
-    const out = zstdDecompress(input, allocate(size))
-    return out
+    return zstdDecompress(firstZstdFrame(input), allocate(size))
 }
 
 const align = (offset: number, n: number) => (offset + n - 1) & ~(n - 1)
