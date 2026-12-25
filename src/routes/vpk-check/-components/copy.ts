@@ -79,7 +79,7 @@ export const GROUP_COPY: Record<IssueKind, GroupCopy> = {
     },
     "music-volume": {
         title: "Music events missing use_mode_music_volume",
-        summary: 'These csgo_music soundevents set volume_convar = "snd_musicvolume" but not use_mode_music_volume = false.',
+        summary: 'These csgo_music soundevents set volume_convar = "snd_musicvolume" but not use_mode_music_volume = false. Without it, music volume is broken.',
         fix: "Add this line to each event in your .vsndevts file, then recompile:",
         itemContext: "In"
     },
