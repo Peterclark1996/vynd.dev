@@ -1,5 +1,5 @@
 /**
- * Deploys to Fly, then clears Cloudflare's cache so visitors get the new pages. See DEPLOY.md.
+ * Deploys to Fly, then clears Cloudflare's cache so visitors get the new pages.
  * Needs CLOUDFLARE_ZONE_ID and CLOUDFLARE_API_TOKEN, from the environment or .env.
  */
 
@@ -12,10 +12,10 @@ const stop = message => {
 }
 
 // Checked first: old cached pages would point at scripts the new version no longer has
-if (!zone || !token) stop("Set CLOUDFLARE_ZONE_ID and CLOUDFLARE_API_TOKEN in .env before deploying. See DEPLOY.md.")
+if (!zone || !token) stop("Set CLOUDFLARE_ZONE_ID and CLOUDFLARE_API_TOKEN in .env, or as GitHub secrets, before deploying.")
 
-const deploy = spawnSync("fly", ["deploy", "--ha=false"], { stdio: "inherit" })
-if (deploy.error) stop(`Couldn't run fly: ${deploy.error.message}`)
+const deploy = spawnSync("flyctl", ["deploy", "--ha=false"], { stdio: "inherit" })
+if (deploy.error) stop(`Couldn't run flyctl: ${deploy.error.message}`)
 if (deploy.status !== 0) stop("The Fly deploy failed, so Cloudflare's cache was left alone.")
 
 const purge = await fetch(`https://api.cloudflare.com/client/v4/zones/${zone}/purge_cache`, {
