@@ -50,7 +50,8 @@ export function readSession(request: Request): SteamSession | null {
     return null
 }
 
-const secure = (request: Request) => new URL(request.url).protocol === "https:"
+// Fly and Cloudflare end HTTPS before the request gets here, so production can't go by the URL
+const secure = (request: Request) => import.meta.env.PROD || new URL(request.url).protocol === "https:"
 
 export function sessionCookie(request: Request, session: SteamSession): string {
     return `${COOKIE_NAME}=${seal(session)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${MAX_AGE_SECONDS}${secure(request) ? "; Secure" : ""}`

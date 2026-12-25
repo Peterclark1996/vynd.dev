@@ -1,0 +1,8 @@
+.git
+.env
+*.local
+.claude
+.impeccable
+.tanstack
+node_modules
+dist

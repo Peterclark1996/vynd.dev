@@ -4,12 +4,14 @@
     "type": "module",
     "scripts": {
         "dev": "vite dev",
-        "build": "vite build",
+        "build": "vite build && node scripts/precompress.mjs",
         "preview": "vite preview",
         "typecheck": "tsc --noEmit",
         "lint": "biome check",
         "format": "biome check --write",
-        "base-assets": "node scripts/build-cs2-base-assets.mjs"
+        "base-assets": "node scripts/build-cs2-base-assets.mjs",
+        "start": "node --env-file-if-exists=.env server/index.mjs",
+        "deploy": "node --env-file-if-exists=.env scripts/deploy.mjs"
     },
     "dependencies": {
         "@tanstack/react-router": "^1.171.0",
@@ -17,6 +19,7 @@
         "fzstd": "^0.1.1",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
+        "srvx": "^1.0.11",
         "steam-session": "^1.9.4",
         "steam-user": "^5.3.0",
         "uqr": "^0.1.3"

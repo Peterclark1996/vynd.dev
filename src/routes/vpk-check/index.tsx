@@ -5,15 +5,14 @@ import { getProject } from "~/projects"
 import { filesFromDrop, Intake } from "./-components/Intake"
 import { ReportView } from "./-components/ReportView"
 import { useVpkCheck } from "./-components/useVpkCheck"
-import pageCss from "./-components/vpk-check.css?url"
+import "./-components/vpk-check.css"
 import { Working } from "./-components/Working"
 
 const project = getProject("vpk-check")
 
 export const Route = createFileRoute("/vpk-check/")({
     head: () => ({
-        meta: [{ title: `${project.name} · vynd` }, { name: "description", content: project.description }],
-        links: [{ rel: "stylesheet", href: pageCss }]
+        meta: [{ title: `${project.name} · vynd` }, { name: "description", content: project.description }]
     }),
     component: VpkCheck
 })
